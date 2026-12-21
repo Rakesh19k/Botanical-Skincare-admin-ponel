@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKINÉA — Admin Customer Directory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d0968fc9776e7ce3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#2D6A4F',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3DC',
+        'on-success-container': '#1B4332',
+        'warning': '#9A6700',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3CD',
+        'on-warning-container': '#5C3D00',
+        'light-primary': '#33452E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4A5D44',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#596155',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAE2D3',
+        'light-on-secondary-container': '#1B2318',
+        'light-tertiary': '#563744',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#704E5B',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FBF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FBF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EF',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#E9E8E4',
+        'light-surface-container-highest': '#E4E2DE',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#E0E4DA',
+        'light-on-surface-variant': '#444841',
+        'light-outline': '#747870',
+        'light-outline-variant': '#C4C8BE',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F1ED',
+        'light-inverse-primary': '#B7CDAE',
+        'dark-primary': '#B7CDAE',
+        'dark-on-primary': '#23351F',
+        'dark-primary-container': '#4A5D44',
+        'dark-on-primary-container': '#E1F7D6',
+        'dark-secondary': '#C1C9BA',
+        'dark-on-secondary': '#2B3228',
+        'dark-secondary-container': '#444B40',
+        'dark-on-secondary-container': '#DDE5D6',
+        'dark-tertiary': '#E7BBCA',
+        'dark-on-tertiary': '#452834',
+        'dark-tertiary-container': '#704E5B',
+        'dark-on-tertiary-container': '#FFD9E5',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0D0E0C',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#343532',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#444841',
+        'dark-on-surface-variant': '#C4C8BE',
+        'dark-outline': '#8E9289',
+        'dark-outline-variant': '#444841',
+        'dark-inverse-surface': '#E4E2DE',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#50644A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant"', 'sans-serif'],
+        'headline': ['"Cormorant"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Persistent Admin Sidebar (Customers active) -->
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-screen flex-col justify-between border-r border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <path d="M12 19C12 13 7 8 2 8C2 14 7 19 12 19Z" fill="currentColor" opacity="0.85"></path>
+              <path d="M12 19C12 13 17 8 22 8C22 14 17 19 12 19Z" fill="currentColor"></path>
+            </svg>
+            <span class="font-display text-headline-sm text-light-on-surface tracking-widest" data-design-text-token="headline-sm">SKINÉA</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Admin</span>
+        </div>
+
+        <nav aria-label="Admin navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../admin-dashboard-desktop/AdminDashboardDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../admin-order-detail-desktop/AdminOrderDetailDesktop.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-lg">Orders</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container-highest text-light-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">28</span>
+          </a>
+          <a href="../admin-dashboard-desktop/AdminDashboardDesktop.html#queue-section" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-lg">Inventory</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">Customers</span>
+          </a>
+          <a href="../shopper-storefront-desktop/ShopperStorefrontDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-lg">Storefront</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-light-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">VR</div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Vikram Rao</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Operations Lead</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Customer Directory Workspace -->
+    <main class="flex-1 min-w-0 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-xl">
+
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Customer Directory</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,284 shoppers</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            View shopper purchase history, lifetime spend, and repeat routine engagement.
+          </p>
+        </div>
+
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span data-design-text-token="label-lg">Export customers</span>
+        </button>
+      </header>
+
+      <!-- 3-Column Customer KPIs -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total Shoppers</h2>
+          <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">1,284</p>
+          <span class="font-body text-body-sm text-success tabular-nums" data-design-text-token="body-sm">+94 joined this month</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Repeat Buyers</h2>
+          <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">42.6%</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">547 returning customers</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Avg. Order Value</h2>
+          <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">₹1,840</p>
+          <span class="font-body text-body-sm text-success tabular-nums" data-design-text-token="body-sm">+6.1% vs last quarter</span>
+        </article>
+      </section>
+
+      <!-- Filter Bar + Customer Table -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="filterCust(&#39;all&#39;)" data-cf="all" class="c-pill px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">
+              <span data-design-text-token="label-md">All</span>
+            </button>
+            <button type="button" onclick="filterCust(&#39;VIP&#39;)" data-cf="VIP" class="c-pill px-gutter-md py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">
+              <span data-design-text-token="label-md">VIP</span>
+            </button>
+            <button type="button" onclick="filterCust(&#39;Active&#39;)" data-cf="Active" class="c-pill px-gutter-md py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">
+              <span data-design-text-token="label-md">Active</span>
+            </button>
+          </div>
+
+          <div class="w-full sm:w-72">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center">
+              <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Search customers</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+              <input type="search" placeholder="Search name, email, city..." class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low pl-10 pr-gutter-md py-2 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto rounded-md border border-light-outline-variant">
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Customer</span></th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">City</span></th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Orders</span></th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Lifetime Spend</span></th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Tier</span></th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Action</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr data-tier="VIP" class="c-row hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkx0_hUzDcRc0toRauS8iWVBZS17NA1U4ce6hxWYGF97qjfHrdtOAtJpeMHRAyZMpYnsb74R_C3E7kJVuG8hi8fL_gnd9AN082YZYBiwJ_bGZ2J-oAvmNUkmDSC8JV04llWC2P_GHCMdehMqVEuLNuVX7L-CDEtxiOBdmqt093Uaut-NB5KrsvX-P4SvcVHc1HMsRw6nec5pzdE25bplzHMmZ7Msv0LCcEeHp6uU_eUYcSTxx4" alt="Ananya Mehta" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant" data-stitch-original-src="4435685d0325ee3f===../../images/avatar_ananya.jpg">
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Ananya Mehta</span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">ananya.mehta@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Bengaluru</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">4</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">₹6,890</span></td>
+                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">VIP</span></td>
+                  <td class="px-gutter-md py-3.5 text-right"><a href="../admin-order-detail-desktop/AdminOrderDetailDesktop.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Inspect order</a></td>
+                </tr>
+
+                <tr data-tier="VIP" class="c-row hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">RK</div>
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Rohan Kapoor</span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">rohan.kapoor@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Mumbai</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">5</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">₹8,140</span></td>
+                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">VIP</span></td>
+                  <td class="px-gutter-md py-3.5 text-right"><a href="../admin-order-detail-desktop/AdminOrderDetailDesktop.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Inspect order</a></td>
+                </tr>
+
+                <tr data-tier="Active" class="c-row hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">MN</div>
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Meera Nair</span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">meera.nair@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Kochi</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">2</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">₹2,449</span></td>
+                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                  <td class="px-gutter-md py-3.5 text-right"><a href="../admin-order-detail-desktop/AdminOrderDetailDesktop.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Inspect order</a></td>
+                </tr>
+
+                <tr data-tier="Active" class="c-row hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">KS</div>
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Kabir Sen</span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">kabir.sen@example.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Delhi NCR</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">1</span></td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">₹2,449</span></td>
+                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                  <td class="px-gutter-md py-3.5 text-right"><a href="../admin-order-detail-desktop/AdminOrderDetailDesktop.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Inspect order</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    function filterCust(tier) {
+      document.querySelectorAll('.c-row').forEach((row) => {
+        row.hidden = !(tier === 'all' || row.dataset.tier === tier);
+      });
+      document.querySelectorAll('.c-pill').forEach((btn) => {
+        const active = btn.dataset.cf === tier;
+        btn.className = active
+          ? 'c-pill px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md'
+          : 'c-pill px-gutter-md py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md';
+      });
+    }
+  </script>
+
+
+</body></html>

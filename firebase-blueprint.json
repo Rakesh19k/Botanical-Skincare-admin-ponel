@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Product category shown in the VERDÉA storefront and admin catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "icon": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "subtitle", "icon"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Botanical skincare product with size variants, stock, pricing, and actives.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "tag": { "type": "string", "maxLength": 60 },
+        "tagFeatured": { "type": "boolean" },
+        "shortDescription": { "type": "string", "maxLength": 240 },
+        "mobileSummary": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "defaultSize": { "type": "string", "maxLength": 40 },
+        "defaultPrice": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "sizes": { "type": "array" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "phLabel": { "type": "string", "maxLength": 40 },
+        "claimLabel": { "type": "string", "maxLength": 60 },
+        "image": { "type": "string", "maxLength": 500 },
+        "galleryImages": { "type": "array" },
+        "actives": { "type": "array" },
+        "howToUse": { "type": "string", "maxLength": 1000 },
+        "stock": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "slug", "name", "categoryId", "defaultSize", "defaultPrice", "currency", "sizes", "stock", "inStock"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Promotional discount code validated at checkout.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 160 },
+        "discountPercent": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["code", "label", "discountPercent", "minOrderAmount", "active"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Customer profile created on storefront sign-in and displayed in the admin directory.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "memberSince": { "type": "string", "maxLength": 32 },
+        "isActive": { "type": "boolean" },
+        "savedPaymentMethods": { "type": "object" },
+        "skinProfile": { "type": "object" },
+        "notificationPrefs": { "type": "object" },
+        "wishlistProductIds": { "type": "array" },
+        "themePreference": { "type": "string", "enum": ["light", "dark"] }
+      },
+      "required": ["id", "name", "email", "role", "memberSince", "isActive"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Saved customer shipping address.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 40 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "addressLine": { "type": "string", "maxLength": 240 },
+        "cityStatePin": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "postalCode": { "type": "string", "maxLength": 20 },
+        "country": { "type": "string", "maxLength": 8 },
+        "isDefault": { "type": "boolean" }
+      },
+      "required": ["id", "userId", "label", "recipientName", "phone", "addressLine", "city", "state", "postalCode", "country", "isDefault"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Per-user persistent shopping cart.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "items": { "type": "array" }
+      },
+      "required": ["userId", "updatedAt", "items"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with status workflow and fulfillment note.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "addressId": { "type": "string", "maxLength": 128 },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "placedAt": { "type": "string", "maxLength": 64 },
+        "placedDate": { "type": "string", "maxLength": 40 },
+        "shortDate": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["Order placed", "Packed & sealed", "Out for delivery", "Delivered"] },
+        "etaText": { "type": "string", "maxLength": 120 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "addressShort": { "type": "string", "maxLength": 120 },
+        "fullAddress": { "type": "string", "maxLength": 400 },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "shipping": { "type": "number" },
+        "total": { "type": "number" },
+        "items": { "type": "array" },
+        "internalNote": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "userId", "status", "customerName", "currency", "subtotal", "discount", "shipping", "total", "items"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Carrier tracking info and status timeline for an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "statusSequence": { "type": "array" },
+        "currentStatus": { "type": "string", "enum": ["Order placed", "Packed & sealed", "Out for delivery", "Delivered"] },
+        "etaText": { "type": "string", "maxLength": 120 },
+        "carrier": { "type": "string", "maxLength": 100 },
+        "trackingNumber": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "steps": { "type": "array" }
+      },
+      "required": ["orderId", "currentStatus", "carrier", "trackingNumber", "steps"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment record linked to an order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "method": { "type": "string", "enum": ["upi", "card", "cod"] },
+        "label": { "type": "string", "maxLength": 120 },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "cardLast4": { "type": "string", "maxLength": 8 },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "shipping": { "type": "number" },
+        "amount": { "type": "number" },
+        "gatewayRef": { "type": "string", "maxLength": 120 },
+        "paidAt": { "type": "string", "maxLength": 64 },
+        "refundStatus": { "type": "string", "maxLength": 40 },
+        "refundAmount": { "type": "number" }
+      },
+      "required": ["id", "orderId", "userId", "method", "status", "currency", "amount"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Order, offer, ritual, or account notification for a customer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "enum": ["orders", "offers", "ritual", "account"] },
+        "read": { "type": "boolean" },
+        "href": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "userId", "title", "message", "category", "read"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable product categories managed by admin."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog with variants and stock managed by admin."
+    },
+    "/promoCodes/{code}": {
+      "schema": { "$ref": "#/entities/PromoCode" },
+      "description": "Publicly readable promo codes managed by admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles (owner read/update own non-role fields; admin full list/read/manage)."
+    },
+    "/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Customer shipping addresses (owner or admin only)."
+    },
+    "/carts/{userId}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Persistent shopping carts (owner or admin only)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders (owner create/read own; admin full read/list/status/note update)."
+    },
+    "/orderTracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Order fulfillment tracking timeline (owner read/create; admin full manage)."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Order payment ledger (owner create/read own; admin full read/list/update)."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications (owner read/mark-read; admin full manage)."
+    }
+  }
+}

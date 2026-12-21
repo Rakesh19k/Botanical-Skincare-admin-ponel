@@ -1,0 +1,6 @@
+{
+  "name": "SKINÉA — Operations Console",
+  "description": "Admin dashboard for SKINÉA botanical skincare order fulfillment, SKU inventory management, and customer records.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
