@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { collection, limit, onSnapshot, query } from 'firebase/firestore';
 import {
@@ -104,6 +104,7 @@ export default function App() {
   );
   const { activeView, activeTab, theme, toastMessage, restockModalOpen, addProductModalOpen } =
     useAppSelector((state) => state.ui);
+  const [dataRefreshTick, setDataRefreshTick] = useState(0);
 
   const notify = useCallback(
     (message: string) => {
@@ -223,6 +224,7 @@ export default function App() {
         dispatch(setSeeded(true));
         if (didSeed) {
           notify('Initialized VERDÉA Firestore database with catalog & sample orders');
+          setDataRefreshTick((t) => t + 1);
         }
       })
       .catch((err) => {
@@ -355,16 +357,19 @@ export default function App() {
 
   const handleRestockVariant = async (product: Product, sku: string, quantity: number) => {
     await restockProductSku(product, sku, quantity);
+    setDataRefreshTick((t) => t + 1);
     notify(`Restocked ${product.name} (${sku}) +${quantity} units`);
   };
 
   const handleAddProduct = async (product: Product) => {
     await saveProductInDb(product);
+    setDataRefreshTick((t) => t + 1);
     notify(`Published ${product.name} to Firestore catalog`);
   };
 
   const handleUpdateOrderStatus = async (order: Order, nextStatus: OrderStatus) => {
     await updateOrderStatusInDb(order, nextStatus, orderTracking[order.id]);
+    setDataRefreshTick((t) => t + 1);
     notify(`Order #${order.id} updated to "${nextStatus}"`);
   };
 
@@ -491,6 +496,7 @@ export default function App() {
             products={products}
             users={users}
             loading={isLoading}
+            refreshTick={dataRefreshTick}
             activeTab={activeTab}
             onTabChange={(tab) => navigate('dashboard', { tab })}
             onRestockVariant={handleRestockVariant}
@@ -508,6 +514,7 @@ export default function App() {
             orders={orders}
             payments={payments}
             loading={isLoading}
+            refreshTick={dataRefreshTick}
             onOrderAction={handleOrderAction}
             onInspectOrder={(orderId) => navigate('order-detail', { orderId })}
             onExportToast={notify}
@@ -520,6 +527,7 @@ export default function App() {
             addresses={addresses}
             orders={orders}
             loading={isLoading}
+            refreshTick={dataRefreshTick}
             onInspectOrder={(orderId) => navigate('order-detail', { orderId })}
             onExportToast={notify}
           />

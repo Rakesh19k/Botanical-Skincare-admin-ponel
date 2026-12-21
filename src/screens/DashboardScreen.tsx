@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   AlertTriangle,
   Download,
@@ -16,6 +17,12 @@ import {
   UserProfile,
 } from '../types';
 import {
+  fetchOrdersPage,
+  fetchProductsPage,
+  PAGE_SIZE,
+} from '../services/firestoreService';
+import { Pagination } from '../components/Pagination';
+import {
   downloadCSV,
   formatINR,
   getOrderActionLabel,
@@ -27,6 +34,7 @@ interface DashboardScreenProps {
   products: Product[];
   users: UserProfile[];
   loading: boolean;
+  refreshTick?: number;
   activeTab: DashboardTab;
   onTabChange: (tab: DashboardTab) => void;
   onRestockVariant: (product: Product, sku: string, quantity: number) => void;
@@ -38,11 +46,37 @@ interface DashboardScreenProps {
   onExportToast: (label: string) => void;
 }
 
+function ProductThumb({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <span
+        aria-hidden="true"
+        className="w-9 h-9 rounded-lg liquid-glass-subtle flex items-center justify-center font-headline text-label-md text-light-primary shrink-0"
+      >
+        {alt.trim().charAt(0).toUpperCase() || 'V'}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="w-9 h-9 rounded-lg object-cover border border-black/5 dark:border-white/10 shrink-0"
+    />
+  );
+}
+
 export function DashboardScreen({
   orders,
   products,
   users,
   loading,
+  refreshTick = 0,
   activeTab,
   onTabChange,
   onRestockVariant,
@@ -56,6 +90,101 @@ export function DashboardScreen({
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredOrderId, setHoveredOrderId] = useState<string | null>(null);
   const [restockingSku, setRestockingSku] = useState<string | null>(null);
+
+  // Server-side paginated state for Recent Orders (15 / page)
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [serverOrders, setServerOrders] = useState<Order[]>([]);
+  const [ordersPageLoading, setOrdersPageLoading] = useState(false);
+  const [ordersHasMore, setOrdersHasMore] = useState(false);
+  const [ordersServerTotal, setOrdersServerTotal] = useState(0);
+  const orderCursorsRef = useRef<(QueryDocumentSnapshot | null)[]>([null]);
+
+  // Server-side cursor batch state for Inventory Catalog (15 SKU rows / page)
+  const [invPage, setInvPage] = useState(1);
+  const [bufferedProducts, setBufferedProducts] = useState<Product[]>([]);
+  const [invPageLoading, setInvPageLoading] = useState(false);
+  const [productsHasMore, setProductsHasMore] = useState(false);
+  const [productsServerTotal, setProductsServerTotal] = useState(0);
+  const productCursorRef = useRef<QueryDocumentSnapshot | null>(null);
+  const bufferedProductsRef = useRef<Product[]>([]);
+
+  const loadOrdersServerPage = useCallback(
+    async (targetPage: number, reset = false) => {
+      if (reset) {
+        orderCursorsRef.current = [null];
+      }
+      const cursor = orderCursorsRef.current[targetPage - 1] ?? null;
+      setOrdersPageLoading(true);
+      try {
+        const res = await fetchOrdersPage({ pageSize: PAGE_SIZE, cursor });
+        setServerOrders(res.items);
+        setOrdersHasMore(res.hasMore);
+        setOrdersServerTotal(res.totalCount);
+        if (res.lastDoc) {
+          orderCursorsRef.current[targetPage] = res.lastDoc;
+        }
+      } catch (err) {
+        console.error('Failed to load dashboard orders page:', err);
+      } finally {
+        setOrdersPageLoading(false);
+      }
+    },
+    []
+  );
+
+  const fetchMoreProductsIfNeeded = useCallback(
+    async (targetPage: number, reset = false) => {
+      if (reset) {
+        bufferedProductsRef.current = [];
+        productCursorRef.current = null;
+        setBufferedProducts([]);
+      }
+      const neededSkus = targetPage * PAGE_SIZE;
+      let currentProds = reset ? [] : [...bufferedProductsRef.current];
+      let currentSkusCount = currentProds.reduce((sum, p) => sum + p.sizes.length, 0);
+      let cursor = productCursorRef.current;
+      let more = reset ? true : productsHasMore;
+
+      if (!reset && currentSkusCount >= neededSkus) {
+        return;
+      }
+
+      setInvPageLoading(true);
+      try {
+        while (currentSkusCount < neededSkus && more) {
+          const res = await fetchProductsPage({ pageSize: PAGE_SIZE, cursor });
+          const seenIds = new Set(currentProds.map((p) => p.id));
+          const uniqueNew = res.items.filter((p) => !seenIds.has(p.id));
+          currentProds = [...currentProds, ...uniqueNew];
+          currentSkusCount = currentProds.reduce((sum, p) => sum + p.sizes.length, 0);
+          cursor = res.lastDoc;
+          more = res.hasMore;
+          setProductsServerTotal(res.totalCount);
+          setProductsHasMore(more);
+          productCursorRef.current = cursor;
+          if (res.items.length === 0) break;
+        }
+        bufferedProductsRef.current = currentProds;
+        setBufferedProducts(currentProds);
+      } catch (err) {
+        console.error('Failed to load dashboard products page:', err);
+      } finally {
+        setInvPageLoading(false);
+      }
+    },
+    [productsHasMore]
+  );
+
+  useEffect(() => {
+    setOrdersPage(1);
+    void loadOrdersServerPage(1, true);
+  }, [refreshTick, loadOrdersServerPage]);
+
+  useEffect(() => {
+    setInvPage(1);
+    void fetchMoreProductsIfNeeded(1, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTick]);
 
   const totalRevenue = useMemo(
     () => orders.reduce((sum, o) => sum + o.total, 0),
@@ -136,6 +265,71 @@ export function DashboardScreen({
         row.category.toLowerCase().includes(normalizedQuery)
     );
   }, [products, normalizedQuery]);
+
+  const isSearching = normalizedQuery.length > 0;
+
+  const displayedOrders = useMemo(() => {
+    if (isSearching) {
+      const start = (ordersPage - 1) * PAGE_SIZE;
+      return filteredOrders.slice(start, start + PAGE_SIZE);
+    }
+    return serverOrders;
+  }, [isSearching, filteredOrders, ordersPage, serverOrders]);
+
+  const bufferedSkuRows = useMemo(() => {
+    return bufferedProducts.flatMap((product) =>
+      product.sizes.map((size) => ({
+        product,
+        sku: size.sku,
+        name: `${product.name} (${size.label})`,
+        category: product.categoryId,
+        stock: size.stock,
+        price: size.price,
+      }))
+    );
+  }, [bufferedProducts]);
+
+  const displayedSkus = useMemo(() => {
+    if (isSearching) {
+      const start = (invPage - 1) * PAGE_SIZE;
+      return flattenedSkus.slice(start, start + PAGE_SIZE);
+    }
+    const start = (invPage - 1) * PAGE_SIZE;
+    return bufferedSkuRows.slice(start, start + PAGE_SIZE);
+  }, [isSearching, flattenedSkus, invPage, bufferedSkuRows]);
+
+  const totalAllSkusCount = useMemo(
+    () => products.reduce((sum, p) => sum + p.sizes.length, 0),
+    [products]
+  );
+
+  const ordersPaginationTotal = isSearching
+    ? filteredOrders.length
+    : ordersServerTotal || orders.length;
+  const ordersPaginationHasMore = isSearching
+    ? ordersPage * PAGE_SIZE < filteredOrders.length
+    : ordersHasMore;
+
+  const invPaginationTotal = isSearching
+    ? flattenedSkus.length
+    : Math.max(totalAllSkusCount, bufferedSkuRows.length, productsServerTotal);
+  const invPaginationHasMore = isSearching
+    ? invPage * PAGE_SIZE < flattenedSkus.length
+    : invPage * PAGE_SIZE < bufferedSkuRows.length || productsHasMore;
+
+  const handleOrdersPageChange = (nextPage: number) => {
+    setOrdersPage(nextPage);
+    if (!isSearching) {
+      void loadOrdersServerPage(nextPage, false);
+    }
+  };
+
+  const handleInvPageChange = (nextPage: number) => {
+    setInvPage(nextPage);
+    if (!isSearching) {
+      void fetchMoreProductsIfNeeded(nextPage, false);
+    }
+  };
 
   const handleQuickRestock = async (product: Product, sku: string) => {
     setRestockingSku(sku);
@@ -488,7 +682,11 @@ export function DashboardScreen({
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setOrdersPage(1);
+                  setInvPage(1);
+                }}
                 placeholder="Filter by order ID, customer, SKU..."
                 className="w-full rounded-full liquid-glass-input pl-10 pr-gutter-md py-2 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant"
               />
@@ -498,6 +696,7 @@ export function DashboardScreen({
 
         {/* Orders Table */}
         {activeTab === 'orders' ? (
+          <>
           <div className="w-full overflow-x-auto rounded-lg liquid-glass-subtle">
             <table className="w-full text-left border-collapse">
               <thead className="glass-table-head">
@@ -523,17 +722,17 @@ export function DashboardScreen({
                 </tr>
               </thead>
               <tbody className="glass-row-divide">
-                {filteredOrders.length === 0 ? (
+                {displayedOrders.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
                       className="px-gutter-md py-gutter-xl text-center font-body text-body-md text-light-on-surface-variant"
                     >
-                      {loading ? 'Loading orders...' : 'No orders found.'}
+                      {loading || ordersPageLoading ? 'Loading orders...' : 'No orders found.'}
                     </td>
                   </tr>
                 ) : (
-                  filteredOrders.map((order) => (
+                  displayedOrders.map((order) => (
                     <tr
                       key={order.id}
                       onClick={() => onInspectOrder(order.id)}
@@ -589,8 +788,20 @@ export function DashboardScreen({
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={ordersPage}
+            pageSize={PAGE_SIZE}
+            itemCount={displayedOrders.length}
+            totalCount={ordersPaginationTotal}
+            itemLabel="orders"
+            hasMore={ordersPaginationHasMore}
+            loading={ordersPageLoading}
+            onPageChange={handleOrdersPageChange}
+          />
+          </>
         ) : (
           /* Inventory Table */
+          <>
           <div className="w-full overflow-x-auto rounded-lg liquid-glass-subtle">
             <table className="w-full text-left border-collapse">
               <thead className="glass-table-head">
@@ -616,17 +827,17 @@ export function DashboardScreen({
                 </tr>
               </thead>
               <tbody className="glass-row-divide">
-                {flattenedSkus.length === 0 ? (
+                {displayedSkus.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
                       className="px-gutter-md py-gutter-xl text-center font-body text-body-md text-light-on-surface-variant"
                     >
-                      {loading ? 'Loading inventory...' : 'No SKUs found.'}
+                      {loading || invPageLoading ? 'Loading inventory...' : 'No SKUs found.'}
                     </td>
                   </tr>
                 ) : (
-                  flattenedSkus.map((item) => {
+                  displayedSkus.map((item) => {
                     const isLow = item.stock < LOW_STOCK_THRESHOLD;
                     return (
                       <tr
@@ -636,8 +847,15 @@ export function DashboardScreen({
                         <td className="px-gutter-md py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">
                           {item.sku}
                         </td>
-                        <td className="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface whitespace-nowrap">
-                          {item.name}
+                        <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface whitespace-nowrap">
+                          <div className="flex items-center gap-gutter-sm">
+                            <ProductThumb
+                              key={item.product.image}
+                              src={item.product.image}
+                              alt={item.product.name}
+                            />
+                            <span>{item.name}</span>
+                          </div>
                         </td>
                         <td className="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant whitespace-nowrap">
                           {item.category}
@@ -666,6 +884,17 @@ export function DashboardScreen({
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={invPage}
+            pageSize={PAGE_SIZE}
+            itemCount={displayedSkus.length}
+            totalCount={invPaginationTotal}
+            itemLabel="SKUs"
+            hasMore={invPaginationHasMore}
+            loading={invPageLoading}
+            onPageChange={handleInvPageChange}
+          />
+          </>
         )}
       </section>
     </main>

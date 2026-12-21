@@ -1,8 +1,18 @@
 import {
+  collection,
   doc,
+  getCountFromServer,
   getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  QueryConstraint,
+  QueryDocumentSnapshot,
   setDoc,
+  startAfter,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
@@ -27,7 +37,134 @@ import {
   PaymentStatus,
   Product,
   TrackingStep,
+  UserProfile,
 } from '../types';
+
+export const PAGE_SIZE = 15;
+
+export interface PaginatedResult<T> {
+  items: T[];
+  lastDoc: QueryDocumentSnapshot | null;
+  hasMore: boolean;
+  totalCount: number;
+}
+
+export async function fetchOrdersPage(options?: {
+  pageSize?: number;
+  cursor?: QueryDocumentSnapshot | null;
+  status?: OrderStatus | 'all';
+}): Promise<PaginatedResult<Order>> {
+  const pageSize = options?.pageSize ?? PAGE_SIZE;
+  const cursor = options?.cursor ?? null;
+  const status = options?.status ?? 'all';
+  const ordersCol = collection(db, 'orders');
+
+  try {
+    const countConstraints: QueryConstraint[] =
+      status !== 'all' ? [where('status', '==', status)] : [];
+    const countSnap = await getCountFromServer(query(ordersCol, ...countConstraints));
+    const totalCount = countSnap.data().count;
+
+    const buildQuery = (withOrderBy: boolean) => {
+      const constraints: QueryConstraint[] = [];
+      if (status !== 'all') constraints.push(where('status', '==', status));
+      if (withOrderBy) constraints.push(orderBy('placedAt', 'desc'));
+      if (cursor) constraints.push(startAfter(cursor));
+      constraints.push(limit(pageSize + 1));
+      return query(ordersCol, ...constraints);
+    };
+
+    let snap;
+    try {
+      snap = await getDocs(buildQuery(true));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      // Gracefully handle missing composite index when filtering by status + ordering by placedAt
+      if (status !== 'all' && (msg.includes('index') || msg.includes('failed-precondition'))) {
+        snap = await getDocs(buildQuery(false));
+      } else {
+        throw err;
+      }
+    }
+
+    const hasMore = snap.docs.length > pageSize;
+    const pageDocs = hasMore ? snap.docs.slice(0, pageSize) : snap.docs;
+    const items = pageDocs.map((d) => d.data() as Order);
+
+    return {
+      items,
+      lastDoc: pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null,
+      hasMore,
+      totalCount,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'orders');
+  }
+}
+
+export async function fetchProductsPage(options?: {
+  pageSize?: number;
+  cursor?: QueryDocumentSnapshot | null;
+}): Promise<PaginatedResult<Product>> {
+  const pageSize = options?.pageSize ?? PAGE_SIZE;
+  const cursor = options?.cursor ?? null;
+  const productsCol = collection(db, 'products');
+
+  try {
+    const countSnap = await getCountFromServer(productsCol);
+    const totalCount = countSnap.data().count;
+
+    const constraints: QueryConstraint[] = [orderBy('name', 'asc')];
+    if (cursor) constraints.push(startAfter(cursor));
+    constraints.push(limit(pageSize + 1));
+
+    const snap = await getDocs(query(productsCol, ...constraints));
+    const hasMore = snap.docs.length > pageSize;
+    const pageDocs = hasMore ? snap.docs.slice(0, pageSize) : snap.docs;
+    const items = pageDocs.map((d) => d.data() as Product);
+
+    return {
+      items,
+      lastDoc: pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null,
+      hasMore,
+      totalCount,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'products');
+  }
+}
+
+export async function fetchUsersPage(options?: {
+  pageSize?: number;
+  cursor?: QueryDocumentSnapshot | null;
+}): Promise<PaginatedResult<UserProfile>> {
+  const pageSize = options?.pageSize ?? PAGE_SIZE;
+  const cursor = options?.cursor ?? null;
+  const usersCol = collection(db, 'users');
+
+  try {
+    const countSnap = await getCountFromServer(usersCol);
+    const totalCount = countSnap.data().count;
+
+    const constraints: QueryConstraint[] = [orderBy('memberSince', 'desc')];
+    if (cursor) constraints.push(startAfter(cursor));
+    constraints.push(limit(pageSize + 1));
+
+    const snap = await getDocs(query(usersCol, ...constraints));
+    const hasMore = snap.docs.length > pageSize;
+    const pageDocs = hasMore ? snap.docs.slice(0, pageSize) : snap.docs;
+    const items = pageDocs.map((d) => d.data() as UserProfile);
+
+    return {
+      items,
+      lastDoc: pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null,
+      hasMore,
+      totalCount,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'users');
+  }
+}
 
 function formatReadableTimestamp(iso?: string): string {
   const date = iso ? new Date(iso) : new Date();
@@ -49,7 +186,7 @@ export async function ensureDatabaseSeeded(adminEmail: string): Promise<boolean>
   try {
     const snap = await getDoc(sentinelRef);
     const currentVersion = snap.exists() ? Number(snap.data()?.version ?? 0) : 0;
-    if (currentVersion >= 4) {
+    if (currentVersion >= 9) {
       return false;
     }
 
@@ -70,11 +207,21 @@ export async function ensureDatabaseSeeded(adminEmail: string): Promise<boolean>
       }
     }
 
-    // Seed any missing products (non-destructive: keeps existing stock/edits intact)
+    // Seed any missing products or update embedded-image products to latest labeled packs
     for (const prod of SEED_PRODUCTS) {
-      const existing = await getDoc(doc(db, 'products', prod.id));
+      const productRef = doc(db, 'products', prod.id);
+      const existing = await getDoc(productRef);
       if (!existing.exists()) {
-        batch.set(doc(db, 'products', prod.id), prod);
+        batch.set(productRef, prod);
+      } else if (prod.image.startsWith('data:image/')) {
+        const existingImage = String(existing.data()?.image ?? '');
+        if (existingImage !== prod.image) {
+          batch.update(productRef, {
+            image: prod.image,
+            galleryImages: prod.galleryImages,
+            updatedAt: new Date().toISOString(),
+          });
+        }
       }
     }
 
@@ -134,7 +281,7 @@ export async function ensureDatabaseSeeded(adminEmail: string): Promise<boolean>
       seeded: true,
       seededAt: new Date().toISOString(),
       seededBy: adminEmail,
-      version: 4,
+      version: 9,
     });
 
     await batch.commit();

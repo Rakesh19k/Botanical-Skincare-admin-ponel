@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QueryDocumentSnapshot } from 'firebase/firestore';
 import { Download, Search, ArrowUpRight } from 'lucide-react';
 import { ORDER_STATUS_SEQUENCE, Order, OrderStatus, Payment } from '../types';
+import { fetchOrdersPage, PAGE_SIZE } from '../services/firestoreService';
+import { Pagination } from '../components/Pagination';
 import {
   downloadCSV,
   formatINR,
@@ -16,6 +19,7 @@ interface OrdersScreenProps {
   orders: Order[];
   payments: Record<string, Payment>;
   loading: boolean;
+  refreshTick?: number;
   onOrderAction: (order: Order) => void;
   onInspectOrder: (orderId: string) => void;
   onExportToast: (message: string) => void;
@@ -27,12 +31,61 @@ export function OrdersScreen({
   orders,
   payments,
   loading,
+  refreshTick = 0,
   onOrderAction,
   onInspectOrder,
   onExportToast,
 }: OrdersScreenProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageOrders, setPageOrders] = useState<Order[]>([]);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalServerCount, setTotalServerCount] = useState(0);
+  const cursorsRef = useRef<(QueryDocumentSnapshot | null)[]>([null]);
+
+  const isSearching = searchQuery.trim().length > 0;
+
+  const loadServerPage = useCallback(
+    async (targetPage: number, status: StatusFilter, resetCursors = false) => {
+      if (resetCursors) {
+        cursorsRef.current = [null];
+      }
+      const cursor = cursorsRef.current[targetPage - 1] ?? null;
+      setPageLoading(true);
+      try {
+        const res = await fetchOrdersPage({
+          pageSize: PAGE_SIZE,
+          cursor,
+          status,
+        });
+        setPageOrders(res.items);
+        setHasMore(res.hasMore);
+        setTotalServerCount(res.totalCount);
+        if (res.lastDoc) {
+          cursorsRef.current[targetPage] = res.lastDoc;
+        }
+      } catch (err) {
+        console.error('Failed to load orders page:', err);
+      } finally {
+        setPageLoading(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    setPage(1);
+    void loadServerPage(1, statusFilter, true);
+  }, [statusFilter, refreshTick, loadServerPage]);
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    if (!isSearching) {
+      void loadServerPage(nextPage, statusFilter, false);
+    }
+  };
 
   const statusCounts = useMemo(() => {
     const counts: Record<StatusFilter, number> = {
@@ -70,6 +123,19 @@ export function OrdersScreen({
         );
       });
   }, [orders, statusFilter, searchQuery]);
+
+  const displayedOrders = useMemo(() => {
+    if (isSearching) {
+      const start = (page - 1) * PAGE_SIZE;
+      return filteredOrders.slice(start, start + PAGE_SIZE);
+    }
+    return pageOrders;
+  }, [isSearching, filteredOrders, page, pageOrders]);
+
+  const paginationTotal = isSearching ? filteredOrders.length : totalServerCount || statusCounts[statusFilter];
+  const paginationHasMore = isSearching
+    ? page * PAGE_SIZE < filteredOrders.length
+    : hasMore;
 
   const handleExport = () => {
     downloadCSV(
@@ -222,7 +288,10 @@ export function OrdersScreen({
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search ID, customer, product..."
                 className="w-full rounded-full liquid-glass-input pl-10 pr-gutter-md py-2 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant"
               />
@@ -261,17 +330,17 @@ export function OrdersScreen({
               </tr>
             </thead>
             <tbody className="glass-row-divide">
-              {filteredOrders.length === 0 ? (
+              {displayedOrders.length === 0 ? (
                 <tr>
                   <td
                     colSpan={8}
                     className="px-gutter-md py-gutter-xl text-center font-body text-body-md text-light-on-surface-variant"
                   >
-                    {loading ? 'Loading orders...' : 'No orders match the current filter.'}
+                    {loading || pageLoading ? 'Loading orders...' : 'No orders match the current filter.'}
                   </td>
                 </tr>
               ) : (
-                filteredOrders.map((order) => {
+                displayedOrders.map((order) => {
                   const payment = payments[order.id];
                   const unitsCount = order.items.reduce((sum, i) => sum + i.quantity, 0);
                   return (
@@ -378,6 +447,17 @@ export function OrdersScreen({
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          itemCount={displayedOrders.length}
+          totalCount={paginationTotal}
+          itemLabel="orders"
+          hasMore={paginationHasMore}
+          loading={pageLoading}
+          onPageChange={handlePageChange}
+        />
       </section>
     </main>
   );

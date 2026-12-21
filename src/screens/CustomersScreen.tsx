@@ -1,7 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QueryDocumentSnapshot } from 'firebase/firestore';
 import { Download, Search } from 'lucide-react';
 import { Address, Order, UserProfile } from '../types';
+import { fetchUsersPage, PAGE_SIZE } from '../services/firestoreService';
 import { CustomerAvatar } from '../components/CustomerAvatar';
+import { Pagination } from '../components/Pagination';
 import { downloadCSV, formatINR, getInitials } from '../utils/format';
 
 interface CustomersScreenProps {
@@ -9,6 +12,7 @@ interface CustomersScreenProps {
   addresses: Address[];
   orders: Order[];
   loading: boolean;
+  refreshTick?: number;
   onInspectOrder: (orderId: string) => void;
   onExportToast: (message: string) => void;
 }
@@ -20,11 +24,56 @@ export function CustomersScreen({
   addresses,
   orders,
   loading,
+  refreshTick = 0,
   onInspectOrder,
   onExportToast,
 }: CustomersScreenProps) {
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageUsers, setPageUsers] = useState<UserProfile[]>([]);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalServerCount, setTotalServerCount] = useState(0);
+  const cursorsRef = useRef<(QueryDocumentSnapshot | null)[]>([null]);
+
+  const isClientFiltering = tierFilter !== 'all' || searchQuery.trim().length > 0;
+
+  const loadServerPage = useCallback(async (targetPage: number, resetCursors = false) => {
+    if (resetCursors) {
+      cursorsRef.current = [null];
+    }
+    const cursor = cursorsRef.current[targetPage - 1] ?? null;
+    setPageLoading(true);
+    try {
+      const res = await fetchUsersPage({
+        pageSize: PAGE_SIZE,
+        cursor,
+      });
+      setPageUsers(res.items);
+      setHasMore(res.hasMore);
+      setTotalServerCount(res.totalCount);
+      if (res.lastDoc) {
+        cursorsRef.current[targetPage] = res.lastDoc;
+      }
+    } catch (err) {
+      console.error('Failed to load customers page:', err);
+    } finally {
+      setPageLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    setPage(1);
+    void loadServerPage(1, true);
+  }, [refreshTick, loadServerPage]);
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    if (!isClientFiltering) {
+      void loadServerPage(nextPage, false);
+    }
+  };
 
   const enrichedCustomers = useMemo(() => {
     return users.map((user) => {
@@ -78,6 +127,36 @@ export function CustomersScreen({
       );
     });
   }, [enrichedCustomers, tierFilter, searchQuery]);
+
+  const displayedCustomers = useMemo(() => {
+    if (isClientFiltering) {
+      const start = (page - 1) * PAGE_SIZE;
+      return filteredCustomers.slice(start, start + PAGE_SIZE);
+    }
+    const enrichedMap = new Map(enrichedCustomers.map((e) => [e.user.id, e]));
+    return pageUsers.map((user) => {
+      const existing = enrichedMap.get(user.id);
+      if (existing) return existing;
+      const defaultAddr =
+        addresses.find((a) => a.userId === user.id && a.isDefault) ??
+        addresses.find((a) => a.userId === user.id);
+      return {
+        user,
+        city: defaultAddr?.city ?? '—',
+        ordersCount: 0,
+        lifetimeSpend: 0,
+        tier: 'Active' as const,
+        latestOrderId: null,
+      };
+    });
+  }, [isClientFiltering, filteredCustomers, page, enrichedCustomers, pageUsers, addresses]);
+
+  const paginationTotal = isClientFiltering
+    ? filteredCustomers.length
+    : totalServerCount || users.length;
+  const paginationHasMore = isClientFiltering
+    ? page * PAGE_SIZE < filteredCustomers.length
+    : hasMore;
 
   const handleExport = () => {
     downloadCSV(
@@ -174,7 +253,10 @@ export function CustomersScreen({
                 <button
                   key={tier}
                   type="button"
-                  onClick={() => setTierFilter(tier)}
+                  onClick={() => {
+                    setTierFilter(tier);
+                    setPage(1);
+                  }}
                   aria-pressed={active}
                   className={`px-gutter-md py-2 rounded-full font-label text-label-md transition-all duration-state-change whitespace-nowrap shrink-0 ${
                     active
@@ -198,7 +280,10 @@ export function CustomersScreen({
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search name, email, city..."
                 className="w-full rounded-full liquid-glass-input pl-10 pr-gutter-md py-2 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant"
               />
@@ -231,17 +316,17 @@ export function CustomersScreen({
               </tr>
             </thead>
             <tbody className="glass-row-divide">
-              {filteredCustomers.length === 0 ? (
+              {displayedCustomers.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
                     className="px-gutter-md py-gutter-xl text-center font-body text-body-md text-light-on-surface-variant"
                   >
-                    {loading ? 'Loading customers...' : 'No customers match the selected filters.'}
+                    {loading || pageLoading ? 'Loading customers...' : 'No customers match the selected filters.'}
                   </td>
                 </tr>
               ) : (
-                filteredCustomers.map(({ user, city, ordersCount, lifetimeSpend, tier, latestOrderId }) => (
+                displayedCustomers.map(({ user, city, ordersCount, lifetimeSpend, tier, latestOrderId }) => (
                   <tr
                     key={user.id}
                     className="glass-row-hover transition-colors duration-state-change"
@@ -305,6 +390,17 @@ export function CustomersScreen({
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          itemCount={displayedCustomers.length}
+          totalCount={paginationTotal}
+          itemLabel="customers"
+          hasMore={paginationHasMore}
+          loading={pageLoading}
+          onPageChange={handlePageChange}
+        />
       </section>
     </main>
   );
